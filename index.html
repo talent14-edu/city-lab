@@ -1,0 +1,59 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amber City • Şehir Atölyesi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0c14;color:#fff7e9;font:15px/1.35 system-ui,sans-serif;--gold:#ffca7f;--panel:#191a29ed;--border:#ffffff29;overflow:hidden}
+canvas{position:absolute;top:0;left:0;cursor:grab;touch-action:none}
+button,textarea{font:inherit;color:inherit;border:1px solid var(--border);background:var(--panel);border-radius:24px;padding:10px 16px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--gold);filter:brightness(1.13)}
+button:focus-visible{outline:3px solid #61e0ce}
+header,footer,#tools{position:fixed;z-index:3;display:flex;align-items:center;gap:8px}
+header{left:3%;top:3%;right:3%;align-items:flex-start;justify-content:space-between;pointer-events:none}
+header button{pointer-events:auto}
+h1{font:normal clamp(29px,3.6vw,62px)/1.15 Georgia;margin:4px 0;letter-spacing:-1.4px}
+small{font-size:11px;letter-spacing:2.3px;color:var(--gold);font-weight:bold}
+.primary{background:var(--gold);color:#261733;border-color:transparent}
+#tools{right:3%;bottom:4%}#tools button{padding:0;width:42px;height:42px;font-size:21px}
+footer{left:3%;bottom:4%;color:var(--gold);font-weight:600;font-size:14px}
+#mission{position:fixed;bottom:3%;left:50%;transform:translateX(-50%);text-align:center;width:min(96%,445px);z-index:2;pointer-events:none}
+#question{font-size:clamp(26px,4vh,42px);letter-spacing:-1px;margin:4px 0;line-height:1.2}
+#feedback{font-size:15px;color:#dfdce8;margin:4px 0}
+#route{display:flex;justify-content:center;align-items:center;gap:5px}
+i{display:block;height:5px;width:28px;border-radius:4px;background:#ffffff37}
+i.on{background:var(--gold);box-shadow:0 0 12px #ffae5077}
+#route span{color:var(--gold);font-size:12px;font-weight:700;margin-left:6px}
+#again{pointer-events:auto;margin-top:8px}
+.pin{position:fixed;transform:translate(-50%,-100%);background:#fff6de;color:#33223a;box-shadow:0 0 0 4px #ffbc6d55,0 4px 18px #0009;border:2px solid #ffbf6b;border-radius:15px;padding:7px 15px;min-width:60px;min-height:45px;line-height:1.1;font-size:clamp(18px,2vw,26px);font-weight:800;z-index:1;max-width:31vw;overflow-wrap:anywhere}
+.pin:after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#ffbd67}
+.pin.word{font-size:clamp(14px,1.55vw,19px);padding:8px 10px}
+.pin.bad{background:#ffa094}.pin.ok{background:#74efbe}.pin:disabled{opacity:.86;cursor:default}
+dialog{padding:28px;width:min(94%,480px);border-radius:28px;background:#171827;color:#fff9ef;border:1px solid var(--border);box-shadow:0 15px 90px #0008}
+dialog::backdrop{background:#05071bbe;backdrop-filter:blur(7px)}
+dialog h2{font:32px Georgia;margin:12px 0}
+textarea{width:100%;resize:vertical;border-radius:14px;background:#0a0c16;padding:15px;cursor:text;font-size:17px}
+dialog p{font-size:14px;color:#d3cede}dialog .primary{width:100%;margin:10px 0}
+#examples button{display:block;width:100%;text-align:left;font-size:14px;margin-top:8px;border-radius:14px}
+#close{float:right;padding:3px 10px}
+#status{position:fixed;top:42%;width:100%;text-align:center;z-index:4}
+.day{background:#dbe9f1;color:#142639;--gold:#a24516;--panel:#fff8e9}
+.day #feedback{color:#263c50}.day i:not(.on){background:#55617447}.day .primary,.day dialog{--gold:#ffca7f;--panel:#191a29ed}
+@media(max-width:760px),(max-height:560px){footer{top:82px;left:4%;bottom:auto;font-size:12px}header{top:18px;left:4%;right:4%}header button{font-size:13px;padding:9px 11px}#tools{top:74px;bottom:auto;right:4%}#tools button{width:34px;height:34px;font-size:17px}.pin{padding:6px 10px;min-width:46px;min-height:40px}#mission{bottom:6%}#feedback{font-size:13px}}
+@media(max-height:560px) and (orientation:landscape){#tools{top:auto;bottom:14px}footer{bottom:18px;top:auto}#mission{bottom:8px;max-width:48%}#question{font-size:20px}header h1{font-size:23px}small{font-size:9px}}
+</style>
+<body>
+<div id="status">Şehir kuruluyor…</div>
+<header><div><small>✦ ŞEHİR ATÖLYESİ</small><h1>Amber City</h1></div><button class="primary" id="edit">✎ Oyununu yaz</button></header>
+<footer id="mode"></footer>
+<div id="tools"><button title="Uzaklaştır" id="minus">−</button><button title="Yakınlaştır" id="plus">+</button><button id="home" title="Kamerayı sıfırla">↺</button></div>
+<section id="mission" aria-live="polite"><div id="route"></div><h2 id="question"></h2><p id="feedback"></p><button class="primary" id="again" hidden>Tekrar oyna</button></section>
+<dialog id="editor"><button id="close" aria-label="Kapat">×</button><small>3D OYUN ATÖLYESİ</small>
+<h2>Şehrin nasıl olsun?</h2>
+<textarea id="request" maxlength="340" rows="3" aria-label="Oyun isteğin">Karlı bir gecede çarpım tablosuyla tramvayı yürüt.</textarea>
+<div role="alert" id="error"></div>
+<button class="primary" id="make">Şehrimi oluştur →</button>
+<p>Bir örneği seçip değiştirebilirsin.</p><div id="examples">
+<button>Mor neon şehirde toplama yarışı yapalım.</button>
+<button>Gündüz İngilizce hayvanları bulup tramvayı sürmek istiyorum.</button>
+<button>Karlı bir gecede zıt anlamlı kelimelerle ışıkları yak.</button>
+<button>Gece çarpım tablosuyla tramvayı ilerlet.</button></div>
+<p>Çarpma, toplama, çıkarma, hayvanlar, meyveler veya zıt anlamlılar. Kendi kartların için her satıra elma=apple gibi 3–6 çift ekle.</p></dialog>
+<script defer src="three.min.js"></script><script defer src="city.js"></script></body></html>
